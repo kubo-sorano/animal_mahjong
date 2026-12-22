@@ -1,0 +1,1 @@
+OpenTracksの楽曲ファイルは配布用ソースZIPに含めていません。README_ja.md を参照してください。
