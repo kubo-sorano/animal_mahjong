@@ -536,14 +536,6 @@ assert.equal(pairRanks[0].s,0);assert.equal(pairRanks[0].route.kind,'standard');
 const sixPairs=[0,0,1,1,3,3,4,4,9,9,10,10,20,29];
 const sevenRanks=mj.coachRank(sixPairs,[],mj.counts(sixPairs),[],[],windCtx);
 assert.equal(sevenRanks[0].s,0);assert.equal(sevenRanks[0].route.kind,'chiitoi');
-// Never trade a shanten step for raw ukeire width: 456m8m 234p7p9p 56s8s 白白 keeps 1-shanten.
-const widthHand=[3,4,5,7,10,11,12,15,17,22,23,25,31,31];
-const widthRanks=mj.coachRank(widthHand,[],mj.counts(widthHand),[],[],windCtx);
-assert.equal(widthRanks[0].s,1);assert.equal(widthRanks[0].route.kind,'standard');
-// Four pairs alone do not justify seven pairs over a normal hand only one step slower.
-const fourPairs=[0,0,1,1,3,3,4,7,8,20,23,29,29,30];
-const fourPairRanks=mj.coachRank(fourPairs,[],mj.counts(fourPairs),[],[],windCtx);
-assert.equal(fourPairRanks[0].route.kind,'standard');
 console.log('Value honors, ordinary-hand balance and genuine seven-pair tenpai tests passed');
 
 // Flag assets and coach intent follow the actual preferred route and legal waits.

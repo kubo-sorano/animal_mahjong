@@ -96,19 +96,13 @@ function routeImprovements(h,open,visible=counts(h)){
  }
  return {routes,shortest,min};
 }
-// One shanten step must outweigh any realistic ukeire gain (up to ~80 tiles at
-// 5 points each), so the coach never recommends going backwards for width alone.
-const SHANTEN_STEP=400;
-// Riichi defense was tuned against a 165-point shanten step; keep that balance.
-const DEFENSE_SCALE=SHANTEN_STEP/165;
 function chooseRoute(h,open,visible,ctx={},ready=null){
  const plan=routeImprovements(h,open,visible),c=counts(h),pairs=c.filter(x=>x>=2).length,terminals=orphan.filter(t=>c[t]).length;
  for(const r of plan.routes){
   // Normal shapes have flexible two-sided waits and can improve without immediately
-  // reducing shanten. Pair-only and orphan routes count as extra shanten: seven
-  // pairs needs five pairs before it is preferred over a normal hand of equal speed.
-  const handicap=r.kind==='standard'?0:r.kind==='chiitoi'?(pairs>=5?.6:1.1):(terminals>=10?.5:1);
-  r.priority=-SHANTEN_STEP*(r.s+handicap)+5*r.total+1.2*r.tiles.length-(r.s>=0&&r.total===0?2*SHANTEN_STEP:0);
+  // reducing shanten. Pair-only and orphan routes need evidence of a real advantage.
+  const penalty=r.kind==='standard'?0:r.kind==='chiitoi'?(pairs>=5?42:62):(terminals>=10?55:110);
+  r.priority=-165*r.s+5*r.total+1.2*r.tiles.length-penalty-(r.s>=0&&r.total===0?220:0);
  }
  let route;
  if(ready?.total){
@@ -211,9 +205,9 @@ function rank(h,melds,visible,opponents=[],doras=[],defensive=true,ctx={}){
   let priority;
   if(s===0){
    // A real legal tenpai normally outranks an incomplete hand; safety can still override it.
-   priority=quality.total?150+quality.ronTotal*9+quality.tsumoTotal*4+Math.min(45,quality.value/250)+val:-1.95*SHANTEN_STEP+val;
+   priority=quality.total?150+quality.ronTotal*9+quality.tsumoTotal*4+Math.min(45,quality.value/250)+val:-320+val;
   }else priority=Math.min(98,plan.route.priority)+val;
-  if(defensive)priority-=risk*(threat?(plan.route.s>=2?5:plan.route.s===1?3.4:1.7)*DEFENSE_SCALE:.3);
+  if(defensive)priority-=risk*(threat?(plan.route.s>=2?5:plan.route.s===1?3.4:1.7):.3);
   res.push({t:tile,s,tiles:imp.tiles,total:imp.total,risk,priority,quality,discardDora,shapeTotal:quality?.shapeTotal??imp.total,route:plan.route,routes:plan.routes,honorHan:honorHan(t,ctx),unseen:Math.max(0,4-(visible[t]||0))});
  }
  return res.sort((a,b)=>b.priority-a.priority||a.s-b.s||b.total-a.total||a.t-b.t);
@@ -226,8 +220,8 @@ function coachRank(h,melds,visible,opponents=[],doras=[],ctx={}){
  const live=ctx.live??70,base=ranks[0].priority;
  // Protect a distant hand against riichi more strongly, especially late in the hand.
  if(threat)for(const r of ranks){
-  if(r.route.s>=2)r.priority-=r.risk*(live<30?4:2.6)*DEFENSE_SCALE;
-  else if(r.route.s===1&&live<20)r.priority-=r.risk*1.4*DEFENSE_SCALE;
+  if(r.route.s>=2)r.priority-=r.risk*(live<30?4:2.6);
+  else if(r.route.s===1&&live<20)r.priority-=r.risk*1.4;
  }
  // Look past the raw ukeire count: how often does the next improving draw
  // lead to a broad legal wait, rather than a dead, no-yaku or furiten shape?
